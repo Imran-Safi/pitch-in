@@ -1,0 +1,25 @@
+{
+  "name": "pitch-in",
+  "private": true,
+  "description": "Volunteer sign-up for community events",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "build:shared": "npm run build -w @pitch-in/shared",
+    "dev": "npm run build:shared && npm run db:up && concurrently -n shared,api,web -c gray,blue,magenta \"npm run watch -w @pitch-in/shared\" \"npm run start:dev -w api\" \"npm run dev -w web\"",
+    "build": "npm run build --workspaces",
+    "test": "npm run build:shared && npm run test --workspaces --if-present",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prettier": "^3.4.2"
+  }
+}

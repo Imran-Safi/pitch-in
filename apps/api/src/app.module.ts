@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from './auth/auth.module.js';
 import { envSchema, type Env } from './config/env.js';
 import { HealthController } from './health/health.controller.js';
+import { CreateUsersAndSessions1798500000000 } from './migrations/1798500000000-create-users-and-sessions.js';
 
 @Module({
   imports: [
@@ -19,8 +21,11 @@ import { HealthController } from './health/health.controller.js';
         url: config.get('DATABASE_URL', { infer: true }),
         autoLoadEntities: true,
         synchronize: false,
+        migrations: [CreateUsersAndSessions1798500000000],
+        migrationsRun: true,
       }),
     }),
+    AuthModule,
   ],
   controllers: [HealthController],
 })

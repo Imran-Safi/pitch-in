@@ -16,7 +16,8 @@
     "test": "npm run build:shared && npm run test --workspaces --if-present",
     "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:e2e": "npm run build:shared && npm run db:up && npm run test:e2e -w api"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

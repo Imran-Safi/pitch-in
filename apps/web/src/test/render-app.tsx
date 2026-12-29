@@ -7,19 +7,21 @@ import { vi } from 'vitest';
 import { routes } from '../routes.tsx';
 
 type FakeResponse = { status: number; body?: unknown };
-type FakeApi = Record<string, FakeResponse>;
+type FakeApi = Record<string, FakeResponse | (() => FakeResponse)>;
 
 /**
  * Replaces `fetch` with canned API responses keyed by "METHOD /path", e.g. `'POST /api/auth/login'`.
- * Returns the mock so tests can check what was sent.
+ * A response can be a function, for data that changes during the test. Returns the mock so tests can
+ * check what was sent.
  */
 export function fakeApi(responses: FakeApi) {
   const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const key = `${init?.method ?? 'GET'} ${String(input)}`;
-    const response = responses[key];
-    if (!response) {
+    const entry = responses[key];
+    if (!entry) {
       throw new Error(`No fake response for ${key}`);
     }
+    const response = typeof entry === 'function' ? entry() : entry;
     return Promise.resolve(
       new Response(
         response.body === undefined ? null : JSON.stringify(response.body),

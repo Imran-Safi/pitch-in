@@ -50,8 +50,9 @@ export function UpcomingEvents() {
               <Stack gap="0" textStyle="sm" color="fg.muted">
                 <Text>{event.location}</Text>
                 <Text>
-                  {event.volunteersNeeded} volunteers needed across{' '}
-                  {event.slotCount} {event.slotCount === 1 ? 'slot' : 'slots'}
+                  {event.spotsLeft === 0
+                    ? 'All slots are full'
+                    : `${event.spotsLeft} of ${event.volunteersNeeded} spots left across ${event.slotCount} ${event.slotCount === 1 ? 'slot' : 'slots'}`}
                 </Text>
               </Stack>
             </Card.Body>

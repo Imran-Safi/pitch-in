@@ -27,6 +27,11 @@ export function Layout() {
             <Spacer />
             {user ? (
               <HStack gap="3">
+                {user.role === 'volunteer' && (
+                  <Button asChild size="sm" variant="ghost">
+                    <RouterLink to="/shifts">My shifts</RouterLink>
+                  </Button>
+                )}
                 <Text textStyle="sm" color="fg.muted">
                   {user.name}
                 </Text>

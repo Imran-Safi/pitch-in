@@ -99,7 +99,7 @@ describe('NewEventPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Community iftar' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('6 people needed')).toBeInTheDocument();
+    expect(screen.getByText('6 of 6 spots left')).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/events',
       expect.objectContaining({

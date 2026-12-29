@@ -1,8 +1,6 @@
 import {
   Alert,
-  Badge,
   Button,
-  Card,
   CloseButton,
   Container,
   Dialog,
@@ -15,8 +13,9 @@ import {
 } from '@chakra-ui/react';
 import { useNavigate, useParams } from 'react-router';
 import { useCurrentUser } from '../auth/auth-queries.ts';
-import { formatDateTimeRange, formatTimeRange } from '../lib/format.ts';
+import { formatDateTimeRange } from '../lib/format.ts';
 import { useDeleteEvent, useEvent } from './event-queries.ts';
+import { SlotCard } from './SlotCard.tsx';
 
 export function EventPage() {
   const { eventId = '' } = useParams();
@@ -65,22 +64,7 @@ export function EventPage() {
         <Stack gap="3">
           <Heading size="lg">Volunteer slots</Heading>
           {event.slots.map((slot) => (
-            <Card.Root key={slot.id} size="sm">
-              <Card.Body>
-                <HStack justify="space-between">
-                  <Stack gap="0">
-                    <Text fontWeight="medium">{slot.title}</Text>
-                    <Text textStyle="sm" color="fg.muted">
-                      {formatTimeRange(slot.startsAt, slot.endsAt)}
-                    </Text>
-                  </Stack>
-                  <Badge colorPalette="teal" size="lg">
-                    {slot.capacity} {slot.capacity === 1 ? 'person' : 'people'}{' '}
-                    needed
-                  </Badge>
-                </HStack>
-              </Card.Body>
-            </Card.Root>
+            <SlotCard key={slot.id} slot={slot} />
           ))}
         </Stack>
       </Stack>

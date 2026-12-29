@@ -5,6 +5,7 @@ import { EventPage } from './events/EventPage.tsx';
 import { NewEventPage } from './events/NewEventPage.tsx';
 import { HomePage } from './HomePage.tsx';
 import { Layout } from './Layout.tsx';
+import { MyShiftsPage } from './shifts/MyShiftsPage.tsx';
 
 export const routes: RouteObject[] = [
   {
@@ -15,6 +16,7 @@ export const routes: RouteObject[] = [
       { path: 'register', element: <RegisterPage /> },
       { path: 'events/new', element: <NewEventPage /> },
       { path: 'events/:eventId', element: <EventPage /> },
+      { path: 'shifts', element: <MyShiftsPage /> },
     ],
   },
 ];

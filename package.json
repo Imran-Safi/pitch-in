@@ -2,6 +2,7 @@
   "name": "pitch-in",
   "private": true,
   "description": "Volunteer sign-up for community events",
+  "type": "module",
   "workspaces": [
     "packages/shared",
     "apps/api",
@@ -14,13 +15,19 @@
     "dev": "npm run build:shared && npm run db:up && concurrently -n shared,api,web -c gray,blue,magenta \"npm run watch -w @pitch-in/shared\" \"npm run start:dev -w api\" \"npm run dev -w web\"",
     "build": "npm run build --workspaces",
     "test": "npm run build:shared && npm run test --workspaces --if-present",
-    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present && tsc -p scripts",
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier --write .",
-    "test:e2e": "npm run build:shared && npm run db:up && npm run test:e2e -w api"
+    "test:e2e": "npm run build:shared && npm run db:up && npm run test:e2e -w api",
+    "seed": "node scripts/seed-demo.ts",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "concurrently": "^9.2.1",
     "prettier": "^3.4.2"
-  }
+  },
+  "engines": {
+    "node": ">=24.7"
+  },
+  "license": "MIT"
 }

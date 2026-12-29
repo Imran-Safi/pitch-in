@@ -1,10 +1,11 @@
-import { ChakraProvider, defaultSystem } from '@chakra-ui/react';
+import { ChakraProvider } from '@chakra-ui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { vi } from 'vitest';
 import { routes } from '../routes.tsx';
+import { system } from '../theme.ts';
 
 type FakeResponse = { status: number; body?: unknown };
 type FakeApi = Record<string, FakeResponse | (() => FakeResponse)>;
@@ -39,7 +40,7 @@ export function renderApp(path: string) {
   });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   return render(
-    <ChakraProvider value={defaultSystem}>
+    <ChakraProvider value={system}>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>

@@ -37,7 +37,7 @@ export function HomePage() {
             <Heading size="4xl">Many hands make light work.</Heading>
             <Text fontSize="lg" color="fg.muted">
               Organizers post events with volunteer slots. Volunteers pick a
-              shift, get a reminder, and show up.
+              shift and keep track of where they're needed.
             </Text>
             <HStack>
               <Button asChild colorPalette="teal" size="lg">

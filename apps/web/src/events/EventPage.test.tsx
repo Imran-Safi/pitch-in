@@ -133,3 +133,47 @@ describe('EventPage for a volunteer', () => {
     expect(await setup.findByText('Full')).toBeInTheDocument();
   });
 });
+
+describe('EventPage for its organizer', () => {
+  it('lists who signed up under each slot, with a link to email them', async () => {
+    const event = iftarEvent(2);
+    fakeApi({
+      'GET /api/auth/me': {
+        status: 200,
+        body: {
+          id: event.organizerId,
+          name: 'Sam Organizer',
+          email: 'sam@example.com',
+          role: 'organizer',
+        },
+      },
+      [`GET ${eventPath}`]: { status: 200, body: event },
+      [`GET ${eventPath}/signups`]: {
+        status: 200,
+        body: [
+          {
+            slotId: event.slots[0].id,
+            volunteers: [
+              { name: 'Ada', email: 'ada@example.com' },
+              { name: 'Grace', email: 'grace@example.com' },
+            ],
+          },
+          { slotId: event.slots[1].id, volunteers: [] },
+        ],
+      },
+    });
+    renderApp(`/events/${event.id}`);
+
+    const setup = within(await screen.findByRole('group', { name: 'Setup' }));
+    expect(await setup.findByText('Ada, Grace')).toBeInTheDocument();
+    expect(setup.getByRole('link', { name: 'Email all' })).toHaveAttribute(
+      'href',
+      'mailto:?bcc=ada%40example.com,grace%40example.com&subject=Setup',
+    );
+    const serving = within(screen.getByRole('group', { name: 'Serving' }));
+    expect(serving.getByText('No one has signed up yet.')).toBeInTheDocument();
+    expect(
+      serving.queryByRole('button', { name: 'Sign up' }),
+    ).not.toBeInTheDocument();
+  });
+});

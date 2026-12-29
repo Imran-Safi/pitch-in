@@ -104,3 +104,12 @@ export const shiftSchema = z.object({
   }),
 });
 export type Shift = z.infer<typeof shiftSchema>;
+
+/** Who has signed up for each slot of an event. Only shown to the event's organizer. */
+export const eventSignupsSchema = z.array(
+  z.object({
+    slotId: z.uuid(),
+    volunteers: z.array(z.object({ name: z.string(), email: z.string() })),
+  }),
+);
+export type EventSignups = z.infer<typeof eventSignupsSchema>;

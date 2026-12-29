@@ -8,7 +8,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import type { Shift as ShiftDto } from '@pitch-in/shared';
+import type { EventSignups, Shift as ShiftDto } from '@pitch-in/shared';
 import { AuthGuard, CurrentUser } from '../auth/auth.guard.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { uuidParam } from '../common/uuid-param.js';
@@ -16,6 +16,7 @@ import type { User } from '../users/user.entity.js';
 import { SignupsService } from './signups.service.js';
 
 const slotIdPipe = uuidParam('Slot not found');
+const eventIdPipe = uuidParam('Event not found');
 
 @Controller()
 @UseGuards(AuthGuard, RolesGuard)
@@ -47,5 +48,14 @@ export class SignupsController {
   async upcomingShifts(@CurrentUser() volunteer: User): Promise<ShiftDto[]> {
     const signups = await this.signups.upcomingShifts(volunteer);
     return signups.map((signup) => signup.toShiftDto());
+  }
+
+  @Get('events/:eventId/signups')
+  @Roles(['organizer'])
+  signupsForEvent(
+    @CurrentUser() organizer: User,
+    @Param('eventId', eventIdPipe) eventId: string,
+  ): Promise<EventSignups> {
+    return this.signups.signupsForEvent(organizer, eventId);
   }
 }

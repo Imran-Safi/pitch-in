@@ -1,5 +1,14 @@
-import { Badge, Button, Card, HStack, Stack, Text } from '@chakra-ui/react';
-import type { Slot } from '@pitch-in/shared';
+import {
+  Badge,
+  Box,
+  Button,
+  Card,
+  HStack,
+  Link,
+  Stack,
+  Text,
+} from '@chakra-ui/react';
+import type { EventSignups, Slot } from '@pitch-in/shared';
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { useCurrentUser } from '../auth/auth-queries.ts';
@@ -10,7 +19,15 @@ import {
   useSignUp,
 } from '../shifts/shift-queries.ts';
 
-export function SlotCard({ slot }: { slot: Slot }) {
+type Volunteer = EventSignups[number]['volunteers'][number];
+
+type SlotCardProps = {
+  slot: Slot;
+  /** Who signed up. Only passed for the event's organizer. */
+  volunteers?: Volunteer[];
+};
+
+export function SlotCard({ slot, volunteers }: SlotCardProps) {
   return (
     <Card.Root size="sm" role="group" aria-label={slot.title}>
       <Card.Body>
@@ -26,8 +43,42 @@ export function SlotCard({ slot }: { slot: Slot }) {
             <SlotAction slot={slot} />
           </HStack>
         </HStack>
+        {volunteers && <SlotVolunteers slot={slot} volunteers={volunteers} />}
       </Card.Body>
     </Card.Root>
+  );
+}
+
+function SlotVolunteers({
+  slot,
+  volunteers,
+}: {
+  slot: Slot;
+  volunteers: Volunteer[];
+}) {
+  // Bcc keeps volunteers' addresses hidden from each other.
+  const emailAll = `mailto:?bcc=${volunteers
+    .map((volunteer) => encodeURIComponent(volunteer.email))
+    .join(',')}&subject=${encodeURIComponent(slot.title)}`;
+
+  return (
+    <Box mt="3" pt="3" borderTopWidth="1px" textStyle="sm">
+      {volunteers.length === 0 ? (
+        <Text color="fg.muted">No one has signed up yet.</Text>
+      ) : (
+        <HStack justify="space-between" align="start" gap="4">
+          <Text>
+            <Text as="span" color="fg.muted">
+              Signed up:{' '}
+            </Text>
+            {volunteers.map((volunteer) => volunteer.name).join(', ')}
+          </Text>
+          <Link href={emailAll} colorPalette="teal" flexShrink={0}>
+            Email all
+          </Link>
+        </HStack>
+      )}
+    </Box>
   );
 }
 

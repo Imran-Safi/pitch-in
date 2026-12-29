@@ -4,7 +4,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import type { EventSignups } from '@pitch-in/shared';
 import { DataSource, Repository } from 'typeorm';
+import { Event } from '../events/event.entity.js';
 import { Slot } from '../events/slot.entity.js';
 import type { User } from '../users/user.entity.js';
 import { Signup } from './signup.entity.js';
@@ -75,5 +77,38 @@ export class SignupsService {
       .andWhere('slot.endsAt > now()')
       .orderBy('slot.startsAt', 'ASC')
       .getMany();
+  }
+
+  /**
+   * The volunteers in each slot of an organizer's own event, in the order they signed up. Someone else's
+   * event gets the same 404 as one that doesn't exist.
+   */
+  async signupsForEvent(
+    organizer: User,
+    eventId: string,
+  ): Promise<EventSignups> {
+    const event = await this.dataSource.getRepository(Event).findOne({
+      where: { id: eventId, organizer: { id: organizer.id } },
+      relations: { slots: true },
+    });
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+    const signups = await this.signups.find({
+      where: { slot: { event: { id: eventId } } },
+      relations: { slot: true, volunteer: true },
+      order: { createdAt: 'ASC' },
+    });
+    return [...event.slots]
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+      .map((slot) => ({
+        slotId: slot.id,
+        volunteers: signups
+          .filter((signup) => signup.slot.id === slot.id)
+          .map(({ volunteer }) => ({
+            name: volunteer.name,
+            email: volunteer.email,
+          })),
+      }));
   }
 }

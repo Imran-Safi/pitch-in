@@ -26,12 +26,18 @@ export function newUser(overrides: Partial<RegisterInput> = {}): RegisterInput {
   };
 }
 
+export type TestAgent = ReturnType<typeof request.agent>;
+
 /** A supertest agent that is signed in as a new user with this role. */
-export async function signedInAs(app: INestApplication, role: Role) {
+export async function signedInAs(
+  app: INestApplication,
+  role: Role,
+  name = `Test ${role}`,
+): Promise<TestAgent> {
   const agent = request.agent(app.getHttpServer());
   await agent
     .post('/api/auth/register')
-    .send(newUser({ role, name: `Test ${role}` }))
+    .send(newUser({ role, name }))
     .expect(201);
   return agent;
 }

@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { Event, Shift } from '@pitch-in/shared';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
-import { at, createTestApp, signedInAs } from './test-app.js';
+import { at, createTestApp, signedInAs, type TestAgent } from './test-app.js';
 
 let app: INestApplication;
 
@@ -19,8 +19,11 @@ async function slotWithCapacity(capacity: number): Promise<string> {
   return (await eventWithOneSlot(capacity)).slots[0].id;
 }
 
-async function eventWithOneSlot(capacity: number): Promise<Event> {
-  const organizer = await signedInAs(app, 'organizer');
+async function eventWithOneSlot(
+  capacity: number,
+  organizer?: TestAgent,
+): Promise<Event> {
+  organizer ??= await signedInAs(app, 'organizer');
   const created = await organizer
     .post('/api/events')
     .send({
@@ -135,5 +138,32 @@ describe('signing up for slots', () => {
     await request(app.getHttpServer())
       .post(`/api/slots/${slotId}/signup`)
       .expect(401);
+  });
+
+  it('shows an organizer who signed up for their event, and nobody else', async () => {
+    const organizer = await signedInAs(app, 'organizer');
+    const event = await eventWithOneSlot(5, organizer);
+    const slotId = event.slots[0].id;
+    const first = await signedInAs(app, 'volunteer', 'Ada');
+    const second = await signedInAs(app, 'volunteer', 'Grace');
+    await first.post(`/api/slots/${slotId}/signup`).expect(204);
+    await second.post(`/api/slots/${slotId}/signup`).expect(204);
+
+    const roster = await organizer
+      .get(`/api/events/${event.id}/signups`)
+      .expect(200);
+
+    expect(roster.body).toEqual([
+      {
+        slotId,
+        volunteers: [
+          { name: 'Ada', email: expect.stringMatching(/@example\.com$/) },
+          { name: 'Grace', email: expect.stringMatching(/@example\.com$/) },
+        ],
+      },
+    ]);
+    const otherOrganizer = await signedInAs(app, 'organizer');
+    await otherOrganizer.get(`/api/events/${event.id}/signups`).expect(404);
+    await first.get(`/api/events/${event.id}/signups`).expect(403);
   });
 });

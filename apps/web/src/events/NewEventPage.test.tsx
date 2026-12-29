@@ -90,6 +90,10 @@ describe('NewEventPage', () => {
         status: 200,
         body: createdEvent,
       },
+      [`GET /api/events/${createdEvent.id}/signups`]: {
+        status: 200,
+        body: [{ slotId: createdEvent.slots[0].id, volunteers: [] }],
+      },
     });
     renderApp('/events/new');
 

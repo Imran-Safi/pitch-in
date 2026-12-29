@@ -14,13 +14,15 @@ import {
 import { useNavigate, useParams } from 'react-router';
 import { useCurrentUser } from '../auth/auth-queries.ts';
 import { formatDateTimeRange } from '../lib/format.ts';
-import { useDeleteEvent, useEvent } from './event-queries.ts';
+import { useDeleteEvent, useEvent, useEventSignups } from './event-queries.ts';
 import { SlotCard } from './SlotCard.tsx';
 
 export function EventPage() {
   const { eventId = '' } = useParams();
   const { data: user } = useCurrentUser();
   const { data: event, error, isPending } = useEvent(eventId);
+  const isOrganizer = !!event && user?.id === event.organizerId;
+  const { data: signups } = useEventSignups(eventId, isOrganizer);
 
   if (isPending) {
     return (
@@ -46,9 +48,7 @@ export function EventPage() {
         <Stack gap="2">
           <HStack justify="space-between" align="start">
             <Heading size="3xl">{event.title}</Heading>
-            {user?.id === event.organizerId && (
-              <DeleteEventButton eventId={event.id} />
-            )}
+            {isOrganizer && <DeleteEventButton eventId={event.id} />}
           </HStack>
           <Text fontWeight="medium">
             {formatDateTimeRange(event.startsAt, event.endsAt)}
@@ -64,7 +64,13 @@ export function EventPage() {
         <Stack gap="3">
           <Heading size="lg">Volunteer slots</Heading>
           {event.slots.map((slot) => (
-            <SlotCard key={slot.id} slot={slot} />
+            <SlotCard
+              key={slot.id}
+              slot={slot}
+              volunteers={
+                signups?.find((entry) => entry.slotId === slot.id)?.volunteers
+              }
+            />
           ))}
         </Stack>
       </Stack>

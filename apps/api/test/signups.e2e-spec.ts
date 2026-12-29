@@ -39,6 +39,35 @@ async function eventWithOneSlot(
   return created.body as Event;
 }
 
+/** Posts an event four days from now with these slots, each given as [start hour, end hour] UTC. */
+async function eventWithSlots(...hours: [number, number][]): Promise<Event> {
+  const organizer = await signedInAs(app, 'organizer');
+  const created = await organizer
+    .post('/api/events')
+    .send({
+      title: 'Fun run',
+      location: 'Park',
+      startsAt: at(4, 6),
+      endsAt: at(4, 20),
+      slots: hours.map(([start, end], index) => ({
+        title: `Slot ${index + 1}`,
+        startsAt: at(4, start),
+        endsAt: at(4, end),
+        capacity: 5,
+      })),
+    })
+    .expect(201);
+  return created.body as Event;
+}
+
+function slotId(event: Event, title: string): string {
+  const slot = event.slots.find((candidate) => candidate.title === title);
+  if (!slot) {
+    throw new Error(`No slot called ${title}`);
+  }
+  return slot.id;
+}
+
 async function spotsLeft(slotId: string): Promise<number> {
   const [row] = (await app.get(DataSource).query(
     `SELECT s.capacity - count(su.id)::int AS spots_left
@@ -165,5 +194,46 @@ describe('signing up for slots', () => {
     const otherOrganizer = await signedInAs(app, 'organizer');
     await otherOrganizer.get(`/api/events/${event.id}/signups`).expect(404);
     await first.get(`/api/events/${event.id}/signups`).expect(403);
+  });
+
+  it('refuses a shift that overlaps one you already have, but allows back-to-back', async () => {
+    const event = await eventWithSlots([9, 11], [10, 12], [11, 13]);
+    const otherEvent = await eventWithSlots([10, 11]);
+    const volunteer = await signedInAs(app, 'volunteer');
+
+    await volunteer
+      .post(`/api/slots/${slotId(event, 'Slot 1')}/signup`)
+      .expect(204);
+
+    const overlapping = await volunteer
+      .post(`/api/slots/${slotId(event, 'Slot 2')}/signup`)
+      .expect(409);
+    expect(overlapping.body).toMatchObject({
+      message: 'You already have a shift at that time: Slot 1 at Fun run',
+    });
+    await volunteer
+      .post(`/api/slots/${slotId(otherEvent, 'Slot 1')}/signup`)
+      .expect(409);
+    await volunteer
+      .post(`/api/slots/${slotId(event, 'Slot 3')}/signup`)
+      .expect(204);
+  });
+
+  it('lets only one of two overlapping sign-ups through when both are sent at once', async () => {
+    // Repeated because a race only sometimes lines up; without the volunteer lock this fails within a few rounds.
+    for (let round = 0; round < 5; round++) {
+      const event = await eventWithSlots([9, 11], [10, 12]);
+      const volunteer = await signedInAs(app, 'volunteer');
+
+      const responses = await Promise.all([
+        volunteer.post(`/api/slots/${slotId(event, 'Slot 1')}/signup`),
+        volunteer.post(`/api/slots/${slotId(event, 'Slot 2')}/signup`),
+      ]);
+
+      const statuses = responses
+        .map((response) => response.status)
+        .sort((a, b) => a - b);
+      expect(statuses).toEqual([204, 409]);
+    }
   });
 });

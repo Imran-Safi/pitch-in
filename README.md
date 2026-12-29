@@ -10,7 +10,9 @@ shift, cancel if plans change, and see all their shifts in one place.
 - **Organizers** post single-day events with volunteer slots ("Setup, 5–6:30 PM, 6 people") and can delete their
   own events.
 - **Volunteers** browse upcoming events, see how many spots are left, sign up for a slot, cancel, and keep track of
-  their shifts on a **My shifts** page.
+  their shifts on a **My shifts** page. They can't take two shifts that overlap.
+- **Organizers see who signed up** for each slot of their own events, with a link to email them (Bcc, so
+  volunteers don't see each other's addresses).
 - **A slot is never overbooked**, even when several people take the last spot at the same moment.
 
 | Event page (volunteer)                               | My shifts                                         |
@@ -41,6 +43,12 @@ slot's capacity. Sign-ups for the same slot therefore run one after another, whi
 don't wait on each other. An end-to-end test sends 10 simultaneous sign-ups to a 3-person slot and expects exactly 3
 to succeed; with the lock removed, that test fails because the slot gets overbooked.
 See [`signups.service.ts`](apps/api/src/signups/signups.service.ts).
+
+**No overlapping shifts.** The slot lock doesn't help when one volunteer double-clicks two overlapping slots:
+those are two different rows. So each sign-up first locks the volunteer's own row (`FOR NO KEY UPDATE`, which
+doesn't block unrelated inserts such as a new session), then the slot. One person's sign-ups therefore run one
+at a time, and every sign-up takes the locks in the same order, so two can't deadlock waiting on each other. As
+with overbooking, there's a concurrency test that fails without the lock.
 
 **Sessions, not JWTs.** Signing in creates a random token stored in an `HttpOnly`, `SameSite=Lax` cookie. The
 database keeps only a SHA-256 hash of it, so signing out really ends the session and a leaked database can't be
@@ -89,12 +97,10 @@ npm run test:e2e    # API end-to-end tests against a real PostgreSQL database
 ```
 
 The end-to-end tests start the full NestJS app against a fresh test database and cover sign-up and sessions, role
-checks, event validation, concurrent sign-ups, and cancelling.
+checks, event validation, overlapping shifts, concurrent sign-ups, and cancelling.
 
 ## Next up
 
-- Let organizers see who signed up for each slot
-- Stop a volunteer booking two shifts at the same time
 - Calendar (`.ics`) download for a shift
 - Email reminders
 - A hosted demo

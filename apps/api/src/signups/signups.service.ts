@@ -8,7 +8,7 @@ import type { EventSignups } from '@pitch-in/shared';
 import { DataSource, Repository } from 'typeorm';
 import { Event } from '../events/event.entity.js';
 import { Slot } from '../events/slot.entity.js';
-import type { User } from '../users/user.entity.js';
+import { User } from '../users/user.entity.js';
 import { Signup } from './signup.entity.js';
 
 @Injectable()
@@ -19,12 +19,27 @@ export class SignupsService {
   ) {}
 
   /**
-   * Takes a spot in a slot. Two volunteers can ask for the last spot at the same moment; without a lock
-   * both would count the same free spot and both be saved. Locking the slot's row makes concurrent
-   * sign-ups for one slot run one after another, so the count is always current when it is checked.
+   * Takes a spot in a slot, if it has room and doesn't overlap the volunteer's other shifts.
+   *
+   * Two row locks keep those checks true until the new sign-up is committed:
+   * - The volunteer's row, so one person's sign-ups (say, quick clicks on two overlapping slots) run one
+   *   after another and the second sees the first.
+   * - The slot's row, so two people asking for the last spot run one after another and the second sees
+   *   it taken.
+   * Every sign-up takes them in the same order, volunteer then slot, so two sign-ups can never each hold
+   * one lock while waiting for the other.
    */
   async signUp(volunteer: User, slotId: string): Promise<void> {
     await this.dataSource.transaction(async (manager) => {
+      // FOR NO KEY UPDATE still queues this volunteer's sign-ups, but unlike FOR UPDATE it doesn't block
+      // rows that only reference the user, such as a new session when they sign in on another device.
+      await manager
+        .getRepository(User)
+        .createQueryBuilder('user')
+        .setLock('for_no_key_update')
+        .where('user.id = :id', { id: volunteer.id })
+        .getOne();
+
       const slot = await manager
         .getRepository(Slot)
         .createQueryBuilder('slot')
@@ -45,6 +60,24 @@ export class SignupsService {
       });
       if (alreadySignedUp) {
         throw new ConflictException('You are already signed up for this slot');
+      }
+      const clash = await signups
+        .createQueryBuilder('signup')
+        .innerJoinAndSelect('signup.slot', 'slot')
+        .innerJoinAndSelect('slot.event', 'event')
+        .where('signup.volunteer_id = :volunteerId', {
+          volunteerId: volunteer.id,
+        })
+        // Two shifts overlap when each starts before the other ends, so back-to-back shifts are allowed.
+        .andWhere('slot.startsAt < :endsAt AND slot.endsAt > :startsAt', {
+          startsAt: slot.startsAt,
+          endsAt: slot.endsAt,
+        })
+        .getOne();
+      if (clash) {
+        throw new ConflictException(
+          `You already have a shift at that time: ${clash.slot.title} at ${clash.slot.event.title}`,
+        );
       }
       const taken = await signups.countBy({ slot: { id: slotId } });
       if (taken >= slot.capacity) {

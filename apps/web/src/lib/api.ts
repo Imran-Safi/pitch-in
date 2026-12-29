@@ -60,3 +60,7 @@ export async function postJson<T extends z.ZodType>(
 export async function post(path: string): Promise<void> {
   await send(path, { method: 'POST' });
 }
+
+export async function del(path: string): Promise<void> {
+  await send(path, { method: 'DELETE' });
+}

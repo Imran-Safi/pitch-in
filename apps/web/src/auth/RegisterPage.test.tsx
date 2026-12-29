@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { fakeApi, renderApp } from '../test/render-app.tsx';
 
-const signedOut = { 'GET /api/auth/me': { status: 401 } };
+const signedOut = {
+  'GET /api/auth/me': { status: 401 },
+  'GET /api/events': { status: 200, body: [] },
+};
 
 describe('RegisterPage', () => {
   it('shows field errors and sends nothing when the form is incomplete', async () => {

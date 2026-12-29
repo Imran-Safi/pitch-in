@@ -7,6 +7,7 @@ describe('LoginPage', () => {
   it("shows the server's message when the email or password is wrong", async () => {
     fakeApi({
       'GET /api/auth/me': { status: 401 },
+      'GET /api/events': { status: 200, body: [] },
       'POST /api/auth/login': {
         status: 401,
         body: { message: 'Email or password is incorrect', statusCode: 401 },

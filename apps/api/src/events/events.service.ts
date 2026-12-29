@@ -12,6 +12,7 @@ const UPCOMING_LIMIT = 50;
 export class EventsService {
   constructor(
     @InjectRepository(Event) private readonly events: Repository<Event>,
+    @InjectRepository(Slot) private readonly slots: Repository<Slot>,
   ) {}
 
   async create(organizer: User, input: CreateEventInput): Promise<Event> {
@@ -54,6 +55,17 @@ export class EventsService {
       throw new NotFoundException('Event not found');
     }
     return event;
+  }
+
+  async findSlot(id: string): Promise<Slot> {
+    const slot = await this.slots.findOne({
+      where: { id },
+      relations: { event: true },
+    });
+    if (!slot) {
+      throw new NotFoundException('Slot not found');
+    }
+    return slot;
   }
 
   async delete(organizer: User, id: string): Promise<void> {

@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { useCurrentUser } from '../auth/auth-queries.ts';
 import { formatTimeRange } from '../lib/format.ts';
+import { AddToCalendarButton } from '../shifts/AddToCalendarButton.tsx';
 import {
   useCancelSignup,
   useMyShifts,
@@ -123,6 +124,7 @@ function SlotAction({ slot }: { slot: Slot }) {
           <Text textStyle="sm" color="teal.fg" fontWeight="medium">
             You're signed up
           </Text>
+          <AddToCalendarButton slotId={slot.id} />
           <Button
             size="sm"
             variant="outline"

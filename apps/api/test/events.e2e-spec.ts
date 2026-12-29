@@ -140,4 +140,32 @@ describe('events', () => {
     await request(app.getHttpServer()).get(`/api/events/${id}`).expect(404);
     await request(app.getHttpServer()).get('/api/events/not-an-id').expect(404);
   });
+
+  it('offers each slot as a calendar file anyone can download', async () => {
+    const organizer = await signedInAs(app, 'organizer');
+    const created = await organizer
+      .post('/api/events')
+      .send(iftarEvent())
+      .expect(201);
+    const setup = (created.body as Event).slots[0];
+    const server = app.getHttpServer();
+
+    const response = await request(server)
+      .get(`/api/slots/${setup.id}/calendar.ics`)
+      .expect(200);
+
+    expect(response.headers['content-type']).toBe(
+      'text/calendar; charset=utf-8',
+    );
+    expect(response.headers['content-disposition']).toBe(
+      'attachment; filename=community-iftar-setup.ics',
+    );
+    const utc = (iso: string) => iso.replace(/[-:]/g, '').replace('.000', '');
+    expect(response.text).toContain(`DTSTART:${utc(setup.startsAt)}\r\n`);
+    expect(response.text).toContain(`DTEND:${utc(setup.endsAt)}\r\n`);
+    expect(response.text).toContain('SUMMARY:Setup – Community iftar\r\n');
+    await request(server)
+      .get('/api/slots/00000000-0000-4000-8000-000000000000/calendar.ics')
+      .expect(404);
+  });
 });

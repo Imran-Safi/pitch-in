@@ -99,6 +99,12 @@ describe('EventPage for a volunteer', () => {
     expect(await setup.findByText("You're signed up")).toBeInTheDocument();
     expect(setup.getByText('1 of 6 spots left')).toBeInTheDocument();
     expect(setup.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(
+      setup.getByRole('link', { name: 'Add to calendar' }),
+    ).toHaveAttribute(
+      'href',
+      `${setupSignupPath.replace('/signup', '')}/calendar.ics`,
+    );
     expect(fetchMock).toHaveBeenCalledWith(
       setupSignupPath,
       expect.objectContaining({ method: 'POST' }),

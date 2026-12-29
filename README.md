@@ -10,7 +10,8 @@ shift, cancel if plans change, and see all their shifts in one place.
 - **Organizers** post single-day events with volunteer slots ("Setup, 5–6:30 PM, 6 people") and can delete their
   own events.
 - **Volunteers** browse upcoming events, see how many spots are left, sign up for a slot, cancel, and keep track of
-  their shifts on a **My shifts** page. They can't take two shifts that overlap.
+  their shifts on a **My shifts** page. They can't take two shifts that overlap, and **Add to calendar**
+  downloads a shift as an `.ics` file for any calendar app.
 - **Organizers see who signed up** for each slot of their own events, with a link to email them (Bcc, so
   volunteers don't see each other's addresses).
 - **A slot is never overbooked**, even when several people take the last spot at the same moment.
@@ -62,7 +63,9 @@ rules as the API, such as "a slot must fit within the event", and shows each err
 **The database guards its own data.** Check constraints reject end times before start times and zero-capacity
 slots, and unique constraints reject duplicate emails and double sign-ups, even if a request gets past the API.
 
-**Times** are stored in UTC and shown in each viewer's own time zone and locale.
+**Times** are stored in UTC and shown in each viewer's own time zone and locale. Calendar files are written by
+hand in [`ics.ts`](apps/api/src/calendar/ics.ts) (RFC 5545: CRLF line endings, escaped text, lines folded at 75
+bytes without splitting a character), with unit tests for each rule.
 
 ## Project layout
 
@@ -101,7 +104,6 @@ checks, event validation, overlapping shifts, concurrent sign-ups, and cancellin
 
 ## Next up
 
-- Calendar (`.ics`) download for a shift
 - Email reminders
 - A hosted demo
 

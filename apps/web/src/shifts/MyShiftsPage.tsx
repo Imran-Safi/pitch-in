@@ -4,6 +4,7 @@ import {
   Card,
   Container,
   Heading,
+  HStack,
   Link,
   Spinner,
   Stack,
@@ -12,6 +13,7 @@ import {
 import { Navigate, Link as RouterLink } from 'react-router';
 import { useCurrentUser } from '../auth/auth-queries.ts';
 import { formatDateTimeRange } from '../lib/format.ts';
+import { AddToCalendarButton } from './AddToCalendarButton.tsx';
 import { useMyShifts } from './shift-queries.ts';
 
 export function MyShiftsPage() {
@@ -49,21 +51,31 @@ export function MyShiftsPage() {
           <Stack gap="3">
             {shifts.map((shift) => (
               <Card.Root key={shift.slotId} size="sm">
-                <Card.Body gap="1">
-                  <Text fontWeight="medium">
-                    {formatDateTimeRange(shift.startsAt, shift.endsAt)}
-                  </Text>
-                  <Text>
-                    {shift.title} at{' '}
-                    <Link asChild colorPalette="teal">
-                      <RouterLink to={`/events/${shift.event.id}`}>
-                        {shift.event.title}
-                      </RouterLink>
-                    </Link>
-                  </Text>
-                  <Text textStyle="sm" color="fg.muted">
-                    {shift.event.location}
-                  </Text>
+                <Card.Body>
+                  <HStack
+                    justify="space-between"
+                    align="center"
+                    wrap="wrap"
+                    gap="3"
+                  >
+                    <Stack gap="1">
+                      <Text fontWeight="medium">
+                        {formatDateTimeRange(shift.startsAt, shift.endsAt)}
+                      </Text>
+                      <Text>
+                        {shift.title} at{' '}
+                        <Link asChild colorPalette="teal">
+                          <RouterLink to={`/events/${shift.event.id}`}>
+                            {shift.event.title}
+                          </RouterLink>
+                        </Link>
+                      </Text>
+                      <Text textStyle="sm" color="fg.muted">
+                        {shift.event.location}
+                      </Text>
+                    </Stack>
+                    <AddToCalendarButton slotId={shift.slotId} />
+                  </HStack>
                 </Card.Body>
               </Card.Root>
             ))}

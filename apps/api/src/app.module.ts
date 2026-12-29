@@ -3,8 +3,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema, type Env } from './config/env.js';
+import { EventsModule } from './events/events.module.js';
 import { HealthController } from './health/health.controller.js';
 import { CreateUsersAndSessions1798500000000 } from './migrations/1798500000000-create-users-and-sessions.js';
+import { CreateEventsAndSlots1798600000000 } from './migrations/1798600000000-create-events-and-slots.js';
 
 @Module({
   imports: [
@@ -21,11 +23,15 @@ import { CreateUsersAndSessions1798500000000 } from './migrations/1798500000000-
         url: config.get('DATABASE_URL', { infer: true }),
         autoLoadEntities: true,
         synchronize: false,
-        migrations: [CreateUsersAndSessions1798500000000],
+        migrations: [
+          CreateUsersAndSessions1798500000000,
+          CreateEventsAndSlots1798600000000,
+        ],
         migrationsRun: true,
       }),
     }),
     AuthModule,
+    EventsModule,
   ],
   controllers: [HealthController],
 })

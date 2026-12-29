@@ -1,0 +1,37 @@
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import type { RegisterInput, Role } from '@pitch-in/shared';
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
+import { AppModule } from '../src/app.module.js';
+import { configureApp } from '../src/configure-app.js';
+
+export async function createTestApp(): Promise<INestApplication> {
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule],
+  }).compile();
+  const app = moduleRef.createNestApplication();
+  configureApp(app);
+  await app.init();
+  return app;
+}
+
+export function newUser(overrides: Partial<RegisterInput> = {}): RegisterInput {
+  return {
+    name: 'Sam Volunteer',
+    email: `sam-${randomUUID()}@example.com`,
+    password: 'long enough',
+    role: 'volunteer',
+    ...overrides,
+  };
+}
+
+/** A supertest agent that is signed in as a new user with this role. */
+export async function signedInAs(app: INestApplication, role: Role) {
+  const agent = request.agent(app.getHttpServer());
+  await agent
+    .post('/api/auth/register')
+    .send(newUser({ role, name: `Test ${role}` }))
+    .expect(201);
+  return agent;
+}

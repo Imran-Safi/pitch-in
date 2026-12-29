@@ -1,35 +1,17 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import type { RegisterInput } from '@pitch-in/shared';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/configure-app.js';
+import { createTestApp, newUser } from './test-app.js';
 
 let app: INestApplication;
 
 beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-  }).compile();
-  app = moduleRef.createNestApplication();
-  configureApp(app);
-  await app.init();
+  app = await createTestApp();
 });
 
 afterAll(async () => {
   await app.close();
 });
-
-function newUser(overrides: Partial<RegisterInput> = {}): RegisterInput {
-  return {
-    name: 'Sam Volunteer',
-    email: `sam-${randomUUID()}@example.com`,
-    password: 'long enough',
-    role: 'volunteer',
-    ...overrides,
-  };
-}
 
 describe('auth', () => {
   it('signs up, stays signed in through the cookie, and signs out', async () => {

@@ -35,3 +35,11 @@ export async function signedInAs(app: INestApplication, role: Role) {
     .expect(201);
   return agent;
 }
+
+/** An ISO time `days` from now at `hour`:00 UTC. */
+export function at(days: number, hour: number): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + days);
+  date.setUTCHours(hour, 0, 0, 0);
+  return date.toISOString();
+}

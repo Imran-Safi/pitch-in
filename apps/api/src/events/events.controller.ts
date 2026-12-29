@@ -5,9 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  NotFoundException,
   Param,
-  ParseUUIDPipe,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -19,13 +17,11 @@ import {
 } from '@pitch-in/shared';
 import { AuthGuard, CurrentUser } from '../auth/auth.guard.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { uuidParam } from '../common/uuid-param.js';
 import type { User } from '../users/user.entity.js';
 import { EventsService } from './events.service.js';
 
-// A malformed id can't match any event, so it gets the same 404 as an unknown one.
-const eventIdPipe = new ParseUUIDPipe({
-  exceptionFactory: () => new NotFoundException('Event not found'),
-});
+const eventIdPipe = uuidParam('Event not found');
 
 @Controller('events')
 export class EventsController {

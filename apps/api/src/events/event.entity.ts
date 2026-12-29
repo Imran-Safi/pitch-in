@@ -45,7 +45,7 @@ export class Event {
   @OneToMany(() => Slot, (slot) => slot.event, { cascade: ['insert'] })
   slots: Slot[];
 
-  /** Needs `organizer` and `slots` loaded. */
+  /** Needs `organizer`, `slots` and each slot's `signupCount` loaded. */
   toSummaryDto(): EventSummaryDto {
     return {
       id: this.id,
@@ -59,10 +59,11 @@ export class Event {
         (total, slot) => total + slot.capacity,
         0,
       ),
+      spotsLeft: this.slots.reduce((total, slot) => total + slot.spotsLeft, 0),
     };
   }
 
-  /** Needs `organizer` and `slots` loaded. */
+  /** Needs `organizer`, `slots` and each slot's `signupCount` loaded. */
   toDto(): EventDto {
     return {
       ...this.toSummaryDto(),

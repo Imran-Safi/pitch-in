@@ -28,6 +28,7 @@ const createdEvent = {
   organizerName: organizer.name,
   slotCount: 1,
   volunteersNeeded: 6,
+  spotsLeft: 6,
   slots: [
     {
       id: '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e',
@@ -35,6 +36,7 @@ const createdEvent = {
       startsAt: localIso('17:00'),
       endsAt: localIso('18:30'),
       capacity: 6,
+      spotsLeft: 6,
     },
   ],
 };

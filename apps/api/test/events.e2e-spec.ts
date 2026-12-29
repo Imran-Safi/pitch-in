@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { CreateEventInput, Event } from '@pitch-in/shared';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
-import { createTestApp, signedInAs } from './test-app.js';
+import { at, createTestApp, signedInAs } from './test-app.js';
 
 let app: INestApplication;
 
@@ -13,14 +13,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await app.close();
 });
-
-/** An ISO time `days` from now at `hour`:00 UTC. */
-function at(days: number, hour: number): string {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + days);
-  date.setUTCHours(hour, 0, 0, 0);
-  return date.toISOString();
-}
 
 function iftarEvent(
   overrides: Partial<CreateEventInput> = {},

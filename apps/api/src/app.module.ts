@@ -7,6 +7,8 @@ import { EventsModule } from './events/events.module.js';
 import { HealthController } from './health/health.controller.js';
 import { CreateUsersAndSessions1798500000000 } from './migrations/1798500000000-create-users-and-sessions.js';
 import { CreateEventsAndSlots1798600000000 } from './migrations/1798600000000-create-events-and-slots.js';
+import { CreateSignups1798700000000 } from './migrations/1798700000000-create-signups.js';
+import { SignupsModule } from './signups/signups.module.js';
 
 @Module({
   imports: [
@@ -26,12 +28,14 @@ import { CreateEventsAndSlots1798600000000 } from './migrations/1798600000000-cr
         migrations: [
           CreateUsersAndSessions1798500000000,
           CreateEventsAndSlots1798600000000,
+          CreateSignups1798700000000,
         ],
         migrationsRun: true,
       }),
     }),
     AuthModule,
     EventsModule,
+    SignupsModule,
   ],
   controllers: [HealthController],
 })

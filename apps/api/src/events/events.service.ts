@@ -31,7 +31,8 @@ export class EventsService {
         }),
       ),
     });
-    return this.events.save(event);
+    const saved = await this.events.save(event);
+    return this.findOne(saved.id);
   }
 
   /** Events that haven't finished yet, soonest first. Ongoing events are included. */

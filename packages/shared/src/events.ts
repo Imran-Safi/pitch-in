@@ -67,6 +67,7 @@ export const slotSchema = z.object({
   startsAt: z.string(),
   endsAt: z.string(),
   capacity: z.number(),
+  spotsLeft: z.number(),
 });
 export type Slot = z.infer<typeof slotSchema>;
 
@@ -79,6 +80,7 @@ export const eventSummarySchema = z.object({
   organizerName: z.string(),
   slotCount: z.number(),
   volunteersNeeded: z.number(),
+  spotsLeft: z.number(),
 });
 export type EventSummary = z.infer<typeof eventSummarySchema>;
 
@@ -88,3 +90,17 @@ export const eventSchema = eventSummarySchema.extend({
   slots: z.array(slotSchema),
 });
 export type Event = z.infer<typeof eventSchema>;
+
+/** A slot the signed-in volunteer has signed up for. */
+export const shiftSchema = z.object({
+  slotId: z.uuid(),
+  title: z.string(),
+  startsAt: z.string(),
+  endsAt: z.string(),
+  event: z.object({
+    id: z.uuid(),
+    title: z.string(),
+    location: z.string(),
+  }),
+});
+export type Shift = z.infer<typeof shiftSchema>;
